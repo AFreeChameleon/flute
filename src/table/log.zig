@@ -3,7 +3,6 @@ const builtin = @import("builtin");
 
 pub var stdout_file: std.fs.File = undefined;
 pub var stderr_file: std.fs.File = undefined;
-const TIOCGWINSZ = 0x5413;
 
 fn printErr(comptime text: []const u8, args: anytype) !void {
     stderr_file = std.io.getStdErr();
@@ -19,7 +18,7 @@ pub fn getWindowCols() !u32 {
     var cols: u32 = 0;
     if (comptime builtin.target.os.tag != .windows) {
         var w: std.posix.winsize = undefined;
-        _ = std.c.ioctl(std.c.STDOUT_FILENO, TIOCGWINSZ, &w);
+        _ = std.c.ioctl(std.c.STDOUT_FILENO, std.c.T.IOCGWINSZ, &w);
         cols = w.col;
     } else {
         var csbi: std.os.windows.CONSOLE_SCREEN_BUFFER_INFO = std.mem.zeroes(std.os.windows.CONSOLE_SCREEN_BUFFER_INFO);
